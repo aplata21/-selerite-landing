@@ -1,0 +1,26 @@
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+*~
+
+# Logs
+*.log
+
+# Temporary working crops (intermediate logo extractions — not used by the site)
+logo-hero.png
+logo-hero@2x.png
+logo-mark.png
+logo-mark@2x.png
+logo-mark@4x.png
+logo-primary.png
+logo-primary@2x.png
+
+# Node (in case you ever add tooling)
+node_modules/
+package-lock.json
