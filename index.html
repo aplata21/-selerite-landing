@@ -182,6 +182,10 @@
             transition: transform .3s cubic-bezier(.22,.84,.36,1), border-color .3s ease, background .3s ease;
         }
         .cta-ghost:hover { transform: translateY(-2px); border-color: rgba(0,210,255,0.5); background: rgba(0,210,255,0.05); }
+        .cta-ghost:focus-visible {
+            outline: 2px solid var(--cyan2, #00D2FF);
+            outline-offset: 3px;
+        }
 
         /* Nav link hover underline */
         .nav-link { position: relative; color: rgba(230,232,238,0.85); transition: color .25s ease; }
@@ -212,21 +216,30 @@
 
         /* Headline shimmer */
         @keyframes shimmerIn {
-            0%   { background-position: -200% 0; opacity: 0; transform: translateY(20px); }
+            0%   { opacity: 0; transform: translateY(20px); }
             60%  { opacity: 1; }
-            100% { background-position: 0% 0; opacity: 1; transform: translateY(0); }
+            100% { opacity: 1; transform: translateY(0); }
         }
         @keyframes shimmerSlide {
-            0%   { background-position: 0% 0; }
-            100% { background-position: 250% 0; }
+            0%   { transform: translateX(-200%); }
+            100% { transform: translateX(200%); }
         }
         .headline-shimmer {
             background: linear-gradient(110deg, #2563FF 0%, #7C3AED 30%, #00D2FF 55%, #7C3AED 80%, #2563FF 100%);
-            background-size: 250% 100%;
             -webkit-background-clip: text;
             background-clip: text;
             color: transparent;
-            animation: shimmerIn 1.6s ease-out both, shimmerSlide 9s linear infinite 1.6s;
+            overflow: hidden;
+            position: relative;
+            animation: shimmerIn 1.6s ease-out both;
+        }
+        .headline-shimmer::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(110deg, transparent 0%, rgba(255,255,255,0.35) 40%, transparent 60%);
+            animation: shimmerSlide 9s linear infinite 1.6s;
+            pointer-events: none;
         }
 
         /* Ribbon marquee */
@@ -235,7 +248,11 @@
             gap: 4rem;
             white-space: nowrap;
             animation: ribbon 38s linear infinite;
+            animation-play-state: paused;
             will-change: transform;
+        }
+        .ribbon-track.is-playing {
+            animation-play-state: running;
         }
         @keyframes ribbon { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
 
@@ -608,10 +625,10 @@
 
         <!-- Trust strip -->
         <div class="reveal-up mt-16 grid grid-cols-2 sm:grid-cols-4 gap-6 max-w-3xl mx-auto" style="--d:480ms" data-testid="hero-stats">
-            <div class="text-center"><div class="font-display text-2xl font-bold text-ink">12+</div><div class="text-xs uppercase tracking-widest text-gray2/60">Countries</div></div>
-            <div class="text-center"><div class="font-display text-2xl font-bold text-ink">99.9%</div><div class="text-xs uppercase tracking-widest text-gray2/60">Uptime SLA</div></div>
-            <div class="text-center"><div class="font-display text-2xl font-bold text-ink">5×</div><div class="text-xs uppercase tracking-widest text-gray2/60">Avg. ROI lift</div></div>
-            <div class="text-center"><div class="font-display text-2xl font-bold text-ink">24/7</div><div class="text-xs uppercase tracking-widest text-gray2/60">Operations</div></div>
+            <div class="text-center" data-testid="hero-stat-clients"><div class="font-display text-2xl font-bold text-ink">12+</div><div class="text-xs uppercase tracking-widest text-gray2/60">Countries</div></div>
+            <div class="text-center" data-testid="hero-stat-uptime"><div class="font-display text-2xl font-bold text-ink">99.9%</div><div class="text-xs uppercase tracking-widest text-gray2/60">Uptime SLA</div></div>
+            <div class="text-center" data-testid="hero-stat-roi"><div class="font-display text-2xl font-bold text-ink">5×</div><div class="text-xs uppercase tracking-widest text-gray2/60">Avg. ROI lift</div></div>
+            <div class="text-center" data-testid="hero-stat-ops"><div class="font-display text-2xl font-bold text-ink">24/7</div><div class="text-xs uppercase tracking-widest text-gray2/60">Operations</div></div>
         </div>
     </div>
 
@@ -810,7 +827,7 @@
     <div class="relative mx-auto max-w-7xl px-5 lg:px-8 grid lg:grid-cols-2 gap-16 lg:gap-20 items-start">
 
         <!-- LEFT: 8 value pillars -->
-        <div class="reveal-up">
+        <section aria-label="Value pillars" class="reveal-up">
             <p class="font-mono text-xs uppercase tracking-[.3em] text-cyan2/80 mb-3">/ 03 · Value</p>
             <h2 class="text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight">
                 <span class="mask-reveal"><span>We build competitive advantages that help companies</span></span>
@@ -821,59 +838,59 @@
             </p>
 
             <ul class="mt-10 grid grid-cols-1 sm:grid-cols-2 gap-3" data-testid="value-list" role="list">
-                <li class="reveal-up flex items-start gap-3 rounded-xl border border-white/5 bg-white/[.02] p-4 hover:border-electric/40 hover:bg-white/[.04] transition" style="--d:0ms">
+                <li class="reveal-up flex items-start gap-3 rounded-xl border border-white/5 bg-white/[.02] p-4 hover:border-electric/40 hover:bg-white/[.04] transition" style="--d:0ms" data-testid="value-item-intelligence">
                     <span class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-electric/15 text-electric" aria-hidden="true">
                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L4 7v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V7l-8-5z" stroke-linejoin="round"/></svg>
                     </span>
                     <div><div class="font-semibold text-ink">Intelligence</div><div class="text-sm text-gray2/65">Data converted into decisions.</div></div>
                 </li>
-                <li class="reveal-up flex items-start gap-3 rounded-xl border border-white/5 bg-white/[.02] p-4 hover:border-violet2/40 hover:bg-white/[.04] transition" style="--d:60ms">
+                <li class="reveal-up flex items-start gap-3 rounded-xl border border-white/5 bg-white/[.02] p-4 hover:border-violet2/40 hover:bg-white/[.04] transition" style="--d:60ms" data-testid="value-item-automation">
                     <span class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-violet2/15 text-violet2" aria-hidden="true">
                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z" stroke-linejoin="round"/></svg>
                     </span>
                     <div><div class="font-semibold text-ink">Automation</div><div class="text-sm text-gray2/65">Workflows that run themselves.</div></div>
                 </li>
-                <li class="reveal-up flex items-start gap-3 rounded-xl border border-white/5 bg-white/[.02] p-4 hover:border-cyan2/40 hover:bg-white/[.04] transition" style="--d:120ms">
+                <li class="reveal-up flex items-start gap-3 rounded-xl border border-white/5 bg-white/[.02] p-4 hover:border-cyan2/40 hover:bg-white/[.04] transition" style="--d:120ms" data-testid="value-item-global-network">
                     <span class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-cyan2/15 text-cyan2" aria-hidden="true">
                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2c3 3 4 6 4 10s-1 7-4 10c-3-3-4-6-4-10s1-7 4-10z"/></svg>
                     </span>
                     <div><div class="font-semibold text-ink">Global Network</div><div class="text-sm text-gray2/65">Reach across 12+ countries.</div></div>
                 </li>
-                <li class="reveal-up flex items-start gap-3 rounded-xl border border-white/5 bg-white/[.02] p-4 hover:border-electric/40 hover:bg-white/[.04] transition" style="--d:180ms">
+                <li class="reveal-up flex items-start gap-3 rounded-xl border border-white/5 bg-white/[.02] p-4 hover:border-electric/40 hover:bg-white/[.04] transition" style="--d:180ms" data-testid="value-item-talent">
                     <span class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-electric/15 text-electric" aria-hidden="true">
                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7" stroke-linecap="round"/></svg>
                     </span>
                     <div><div class="font-semibold text-ink">Talent</div><div class="text-sm text-gray2/65">Top-tier operators on demand.</div></div>
                 </li>
-                <li class="reveal-up flex items-start gap-3 rounded-xl border border-white/5 bg-white/[.02] p-4 hover:border-green2/40 hover:bg-white/[.04] transition" style="--d:240ms">
+                <li class="reveal-up flex items-start gap-3 rounded-xl border border-white/5 bg-white/[.02] p-4 hover:border-green2/40 hover:bg-white/[.04] transition" style="--d:240ms" data-testid="value-item-training">
                     <span class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-green2/15 text-green2" aria-hidden="true">
                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-5 9 5-9 5-9-5z"/><path d="M7 11v5c3 2 7 2 10 0v-5"/></svg>
                     </span>
                     <div><div class="font-semibold text-ink">Training</div><div class="text-sm text-gray2/65">Capability → competitive edge.</div></div>
                 </li>
-                <li class="reveal-up flex items-start gap-3 rounded-xl border border-white/5 bg-white/[.02] p-4 hover:border-violet2/40 hover:bg-white/[.04] transition" style="--d:300ms">
+                <li class="reveal-up flex items-start gap-3 rounded-xl border border-white/5 bg-white/[.02] p-4 hover:border-violet2/40 hover:bg-white/[.04] transition" style="--d:300ms" data-testid="value-item-growth">
                     <span class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-violet2/15 text-violet2" aria-hidden="true">
                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-9" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 6h4v4" stroke-linecap="round" stroke-linejoin="round"/></svg>
                     </span>
                     <div><div class="font-semibold text-ink">Growth</div><div class="text-sm text-gray2/65">Engineered for compounding.</div></div>
                 </li>
-                <li class="reveal-up flex items-start gap-3 rounded-xl border border-white/5 bg-white/[.02] p-4 hover:border-cyan2/40 hover:bg-white/[.04] transition" style="--d:360ms">
+                <li class="reveal-up flex items-start gap-3 rounded-xl border border-white/5 bg-white/[.02] p-4 hover:border-cyan2/40 hover:bg-white/[.04] transition" style="--d:360ms" data-testid="value-item-security">
                     <span class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-cyan2/15 text-cyan2" aria-hidden="true">
                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke-linecap="round"/></svg>
                     </span>
                     <div><div class="font-semibold text-ink">Security</div><div class="text-sm text-gray2/65">Trust by design, end-to-end.</div></div>
                 </li>
-                <li class="reveal-up flex items-start gap-3 rounded-xl border border-white/5 bg-white/[.02] p-4 hover:border-electric/40 hover:bg-white/[.04] transition" style="--d:420ms">
+                <li class="reveal-up flex items-start gap-3 rounded-xl border border-white/5 bg-white/[.02] p-4 hover:border-electric/40 hover:bg-white/[.04] transition" style="--d:420ms" data-testid="value-item-integration">
                     <span class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-electric/15 text-electric" aria-hidden="true">
                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 12h8M12 8v8M4 4h6v6H4zM14 14h6v6h-6z" stroke-linecap="round" stroke-linejoin="round"/></svg>
                     </span>
                     <div><div class="font-semibold text-ink">Integration</div><div class="text-sm text-gray2/65">Seamless across your stack.</div></div>
                 </li>
             </ul>
-        </div>
+        </section>
 
         <!-- RIGHT: vision + orbit -->
-        <div id="vision" class="reveal-up lg:pl-6" data-testid="section-vision">
+        <section aria-label="Vision" id="vision" class="reveal-up lg:pl-6" data-testid="section-vision">
             <p class="font-mono text-xs uppercase tracking-[.3em] text-cyan2/80 mb-3">/ 04 · Vision</p>
             <h2 class="text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight">
                 To be the
@@ -898,23 +915,23 @@
                 <div class="galactic-core" aria-hidden="true"></div>
 
                 <!-- Named constellation nodes (positioned around the galaxy) -->
-                <div class="node" style="top: 18%;  left: 24%; --node-color:#00D2FF" data-testid="node-intelligence" tabindex="0">
+                <div class="node" style="top: 18%;  left: 24%; --node-color:#00D2FF" data-testid="node-intelligence" tabindex="0" role="button" aria-label="Explore Intelligence capability">
                     <span class="node-dot" style="--twk:3.2s"></span>
                     <span class="node-label">Intelligence</span>
                 </div>
-                <div class="node" style="top: 28%;  left: 78%; --node-color:#7C3AED" data-testid="node-talent" tabindex="0">
+                <div class="node" style="top: 28%;  left: 78%; --node-color:#7C3AED" data-testid="node-talent" tabindex="0" role="button" aria-label="Explore Talent capability">
                     <span class="node-dot" style="--twk:4.1s"></span>
                     <span class="node-label left">Talent</span>
                 </div>
-                <div class="node" style="top: 64%;  left: 14%; --node-color:#2563FF" data-testid="node-automation" tabindex="0">
+                <div class="node" style="top: 64%;  left: 14%; --node-color:#2563FF" data-testid="node-automation" tabindex="0" role="button" aria-label="Explore Automation capability">
                     <span class="node-dot" style="--twk:3.6s"></span>
                     <span class="node-label">Automation</span>
                 </div>
-                <div class="node" style="top: 80%;  left: 68%; --node-color:#22C55E" data-testid="node-growth" tabindex="0">
+                <div class="node" style="top: 80%;  left: 68%; --node-color:#22C55E" data-testid="node-growth" tabindex="0" role="button" aria-label="Explore Growth capability">
                     <span class="node-dot" style="--twk:4.4s"></span>
                     <span class="node-label left">Growth</span>
                 </div>
-                <div class="node" style="top: 50%;  left: 92%; --node-color:#F59E0B" data-testid="node-security" tabindex="0">
+                <div class="node" style="top: 50%;  left: 92%; --node-color:#F59E0B" data-testid="node-security" tabindex="0" role="button" aria-label="Explore Security capability">
                     <span class="node-dot" style="--twk:3.0s"></span>
                     <span class="node-label left">Security</span>
                 </div>
@@ -924,7 +941,7 @@
                     <img src="logo-s.png" alt="Selerite S logo mark" class="h-full w-full object-contain" />
                 </div>
             </div>
-        </div>
+        </section>
     </div>
 </section>
 
@@ -945,7 +962,7 @@
         <!-- Bento: spatial masterpiece with staggered animations -->
         <div class="grid grid-cols-1 md:grid-cols-6 auto-rows-[minmax(0,1fr)] gap-5" data-testid="bento-grid">
             <!-- B01 — Global Reach (wide+tall) -->
-            <article tabindex="0" data-testid="bento-global" class="bento-card reveal-up md:col-span-3 md:row-span-2 rounded-2xl border border-white/8 glass p-7 lg:p-9 relative overflow-hidden" style="--d:0ms">
+            <article tabindex="0" data-testid="bento-global" class="bento-card reveal-up md:col-span-3 md:row-span-2 min-h-[320px] rounded-2xl border border-white/[.08] glass p-7 lg:p-9 relative overflow-hidden" style="--d:0ms">
                 <div class="flex items-start justify-between">
                     <div>
                         <span class="svc-num">/ B01</span>
@@ -956,10 +973,10 @@
                         <svg class="h-6 w-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2c3 3 4 6 4 10s-1 7-4 10c-3-3-4-6-4-10s1-7 4-10z"/></svg>
                     </div>
                 </div>
-                <div class="mt-8 grid grid-cols-3 gap-3 text-xs font-mono text-gray2/55">
-                    <div class="rounded-lg border border-white/8 p-3 bg-white/[.02]"><div class="text-ink text-base font-bold">12+</div>Countries</div>
-                    <div class="rounded-lg border border-white/8 p-3 bg-white/[.02]"><div class="text-ink text-base font-bold">5</div>Continents</div>
-                    <div class="rounded-lg border border-white/8 p-3 bg-white/[.02]"><div class="text-ink text-base font-bold">24h</div>Coverage</div>
+                <div class="mt-8 grid grid-cols-3 gap-3 text-xs font-mono text-gray2/70">
+                    <div class="rounded-lg border border-white/[.08] p-3 bg-white/[.02]"><div class="text-ink text-base font-bold">12+</div>Countries</div>
+                    <div class="rounded-lg border border-white/[.08] p-3 bg-white/[.02]"><div class="text-ink text-base font-bold">5</div>Continents</div>
+                    <div class="rounded-lg border border-white/[.08] p-3 bg-white/[.02]"><div class="text-ink text-base font-bold">24h</div>Coverage</div>
                 </div>
                 <!-- Decorative globe arcs -->
                 <div class="absolute -bottom-12 -right-10 w-48 h-48 rounded-full border border-cyan2/15 pointer-events-none" aria-hidden="true"></div>
@@ -967,7 +984,7 @@
             </article>
 
             <!-- B02 — Cost Advantage -->
-            <article tabindex="0" data-testid="bento-cost" class="bento-card reveal-up md:col-span-3 rounded-2xl border border-white/8 glass p-7 lg:p-9 relative overflow-hidden" style="--d:120ms">
+            <article tabindex="0" data-testid="bento-cost" class="bento-card reveal-up md:col-span-3 rounded-2xl border border-white/[.08] glass p-7 lg:p-9 relative overflow-hidden" style="--d:120ms">
                 <div class="flex items-start justify-between">
                     <div>
                         <span class="svc-num">/ B02</span>
@@ -979,7 +996,7 @@
                     </div>
                 </div>
                 <div class="mt-8">
-                    <div class="flex items-center justify-between text-xs font-mono text-gray2/55 mb-2">
+                    <div class="flex items-center justify-between text-xs font-mono text-gray2/70 mb-2">
                         <span>vs. domestic baseline</span><span class="text-green2">−40%</span>
                     </div>
                     <div class="h-1.5 w-full rounded-full bg-white/5 overflow-hidden">
@@ -989,7 +1006,7 @@
             </article>
 
             <!-- B03 — Scalable Teams -->
-            <article tabindex="0" data-testid="bento-teams" class="bento-card reveal-up md:col-span-3 rounded-2xl border border-white/8 glass p-7 lg:p-8" style="--d:200ms">
+            <article tabindex="0" data-testid="bento-teams" class="bento-card reveal-up md:col-span-3 rounded-2xl border border-white/[.08] glass p-7 lg:p-8" style="--d:200ms">
                 <span class="svc-num">/ B03</span>
                 <div class="mt-2 mb-5 h-11 w-11 rounded-xl bg-gradient-to-br from-violet2 to-electric grid place-items-center" aria-hidden="true">
                     <svg class="h-5 w-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7" cy="9" r="3"/><circle cx="17" cy="9" r="3"/><path d="M2 20c0-3 2.5-5 5-5s5 2 5 5M12 20c0-3 2.5-5 5-5s5 2 5 5" stroke-linecap="round"/></svg>
@@ -999,7 +1016,7 @@
             </article>
 
             <!-- B04 — Continuous Growth -->
-            <article tabindex="0" data-testid="bento-growth" class="bento-card reveal-up md:col-span-2 rounded-2xl border border-white/8 glass p-7 lg:p-8" style="--d:280ms">
+            <article tabindex="0" data-testid="bento-growth" class="bento-card reveal-up md:col-span-2 rounded-2xl border border-white/[.08] glass p-7 lg:p-8" style="--d:280ms">
                 <span class="svc-num">/ B04</span>
                 <div class="mt-2 mb-5 h-11 w-11 rounded-xl bg-gradient-to-br from-electric to-violet2 grid place-items-center" aria-hidden="true">
                     <svg class="h-5 w-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-9" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 6h4v4" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -1009,7 +1026,7 @@
             </article>
 
             <!-- B05 — Trust & Security -->
-            <article tabindex="0" data-testid="bento-trust" class="bento-card reveal-up md:col-span-2 rounded-2xl border border-white/8 glass p-7 lg:p-8" style="--d:360ms">
+            <article tabindex="0" data-testid="bento-trust" class="bento-card reveal-up md:col-span-2 rounded-2xl border border-white/[.08] glass p-7 lg:p-8" style="--d:360ms">
                 <span class="svc-num">/ B05</span>
                 <div class="mt-2 mb-5 h-11 w-11 rounded-xl bg-gradient-to-br from-cyan2 to-electric grid place-items-center" aria-hidden="true">
                     <svg class="h-5 w-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L4 6v6c0 5 3.5 8 8 10 4.5-2 8-5 8-10V6l-8-4z" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -1019,7 +1036,7 @@
             </article>
 
             <!-- B06 — Results (full width) -->
-            <article tabindex="0" data-testid="bento-results" class="bento-card reveal-up md:col-span-6 rounded-2xl border border-white/8 glass p-7 lg:p-10 relative overflow-hidden" style="--d:440ms">
+            <article tabindex="0" data-testid="bento-results" class="bento-card reveal-up md:col-span-6 rounded-2xl border border-white/[.08] glass p-7 lg:p-10 relative overflow-hidden" style="--d:440ms">
                 <div class="absolute -right-10 -top-10 h-48 w-48 rounded-full bg-violet2/20 blur-3xl pointer-events-none" aria-hidden="true"></div>
                 <div class="grid lg:grid-cols-3 gap-6 items-center">
                     <div class="lg:col-span-2">
@@ -1028,17 +1045,17 @@
                         <p class="mt-3 text-gray2/70 max-w-xl">Outcomes you can measure in revenue, margin, and time. We report against business KPIs, not vanity metrics.</p>
                     </div>
                     <div class="grid grid-cols-3 gap-3">
-                        <div class="rounded-xl border border-white/8 bg-white/[.02] p-4 text-center">
+                        <div class="rounded-xl border border-white/[.08] bg-white/[.02] p-4 text-center">
                             <div class="text-2xl font-display font-bold text-gradient-primary">5×</div>
-                            <div class="text-[11px] uppercase tracking-widest text-gray2/55 mt-1">ROI lift</div>
+                            <div class="text-[11px] uppercase tracking-widest text-gray2/70 mt-1">ROI lift</div>
                         </div>
-                        <div class="rounded-xl border border-white/8 bg-white/[.02] p-4 text-center">
+                        <div class="rounded-xl border border-white/[.08] bg-white/[.02] p-4 text-center">
                             <div class="text-2xl font-display font-bold text-gradient-cyan">−63%</div>
-                            <div class="text-[11px] uppercase tracking-widest text-gray2/55 mt-1">Cycle time</div>
+                            <div class="text-[11px] uppercase tracking-widest text-gray2/70 mt-1">Cycle time</div>
                         </div>
-                        <div class="rounded-xl border border-white/8 bg-white/[.02] p-4 text-center">
+                        <div class="rounded-xl border border-white/[.08] bg-white/[.02] p-4 text-center">
                             <div class="text-2xl font-display font-bold text-green2">+92%</div>
-                            <div class="text-[11px] uppercase tracking-widest text-gray2/55 mt-1">CSAT</div>
+                            <div class="text-[11px] uppercase tracking-widest text-gray2/70 mt-1">CSAT</div>
                         </div>
                     </div>
                 </div>
@@ -1074,17 +1091,17 @@
                 <h3 class="text-2xl font-bold mb-3">From manual ops to autonomous credit decisions.</h3>
                 <p class="text-gray2/70 leading-relaxed">A regional lender replaced four legacy underwriting systems with a single AI-driven pipeline. Decisions in seconds, not days.</p>
                 <div class="mt-7 grid grid-cols-3 gap-3">
-                    <div class="rounded-xl border border-white/8 bg-white/[.02] p-3 text-center">
+                    <div class="rounded-xl border border-white/[.08] bg-white/[.02] p-3 text-center">
                         <div class="text-lg font-display font-bold text-gradient-primary">-87%</div>
-                        <div class="text-[10px] uppercase tracking-widest text-gray2/55 mt-1">Cycle time</div>
+                        <div class="text-[10px] uppercase tracking-widest text-gray2/70 mt-1">Cycle time</div>
                     </div>
-                    <div class="rounded-xl border border-white/8 bg-white/[.02] p-3 text-center">
+                    <div class="rounded-xl border border-white/[.08] bg-white/[.02] p-3 text-center">
                         <div class="text-lg font-display font-bold text-gradient-cyan">3.4x</div>
-                        <div class="text-[10px] uppercase tracking-widest text-gray2/55 mt-1">Throughput</div>
+                        <div class="text-[10px] uppercase tracking-widest text-gray2/70 mt-1">Throughput</div>
                     </div>
-                    <div class="rounded-xl border border-white/8 bg-white/[.02] p-3 text-center">
+                    <div class="rounded-xl border border-white/[.08] bg-white/[.02] p-3 text-center">
                         <div class="text-lg font-display font-bold text-green2">+22pp</div>
-                        <div class="text-[10px] uppercase tracking-widest text-gray2/55 mt-1">Approval</div>
+                        <div class="text-[10px] uppercase tracking-widest text-gray2/70 mt-1">Approval</div>
                     </div>
                 </div>
             </article>
@@ -1097,17 +1114,17 @@
                 <h3 class="text-2xl font-bold mb-3">A growth engine wired into the product itself.</h3>
                 <p class="text-gray2/70 leading-relaxed">Embedded squads rebuilt the activation funnel, replatformed the data layer, and shipped weekly. Retention curve bent permanently.</p>
                 <div class="mt-7 grid grid-cols-3 gap-3">
-                    <div class="rounded-xl border border-white/8 bg-white/[.02] p-3 text-center">
+                    <div class="rounded-xl border border-white/[.08] bg-white/[.02] p-3 text-center">
                         <div class="text-lg font-display font-bold text-gradient-primary">+58%</div>
-                        <div class="text-[10px] uppercase tracking-widest text-gray2/55 mt-1">Activation</div>
+                        <div class="text-[10px] uppercase tracking-widest text-gray2/70 mt-1">Activation</div>
                     </div>
-                    <div class="rounded-xl border border-white/8 bg-white/[.02] p-3 text-center">
+                    <div class="rounded-xl border border-white/[.08] bg-white/[.02] p-3 text-center">
                         <div class="text-lg font-display font-bold text-gradient-cyan">+41%</div>
-                        <div class="text-[10px] uppercase tracking-widest text-gray2/55 mt-1">NRR</div>
+                        <div class="text-[10px] uppercase tracking-widest text-gray2/70 mt-1">NRR</div>
                     </div>
-                    <div class="rounded-xl border border-white/8 bg-white/[.02] p-3 text-center">
+                    <div class="rounded-xl border border-white/[.08] bg-white/[.02] p-3 text-center">
                         <div class="text-lg font-display font-bold text-green2">-54%</div>
-                        <div class="text-[10px] uppercase tracking-widest text-gray2/55 mt-1">Cost / lead</div>
+                        <div class="text-[10px] uppercase tracking-widest text-gray2/70 mt-1">Cost / lead</div>
                     </div>
                 </div>
             </article>
@@ -1120,17 +1137,17 @@
                 <h3 class="text-2xl font-bold mb-3">Predictive operations across 14 plants.</h3>
                 <p class="text-gray2/70 leading-relaxed">Sensor fusion, ML forecasting, and operator copilots replaced 11 disconnected dashboards. Downtime collapsed; throughput climbed.</p>
                 <div class="mt-7 grid grid-cols-3 gap-3">
-                    <div class="rounded-xl border border-white/8 bg-white/[.02] p-3 text-center">
+                    <div class="rounded-xl border border-white/[.08] bg-white/[.02] p-3 text-center">
                         <div class="text-lg font-display font-bold text-gradient-primary">-71%</div>
-                        <div class="text-[10px] uppercase tracking-widest text-gray2/55 mt-1">Downtime</div>
+                        <div class="text-[10px] uppercase tracking-widest text-gray2/70 mt-1">Downtime</div>
                     </div>
-                    <div class="rounded-xl border border-white/8 bg-white/[.02] p-3 text-center">
+                    <div class="rounded-xl border border-white/[.08] bg-white/[.02] p-3 text-center">
                         <div class="text-lg font-display font-bold text-gradient-cyan">+18%</div>
-                        <div class="text-[10px] uppercase tracking-widest text-gray2/55 mt-1">OEE</div>
+                        <div class="text-[10px] uppercase tracking-widest text-gray2/70 mt-1">OEE</div>
                     </div>
-                    <div class="rounded-xl border border-white/8 bg-white/[.02] p-3 text-center">
+                    <div class="rounded-xl border border-white/[.08] bg-white/[.02] p-3 text-center">
                         <div class="text-lg font-display font-bold text-green2">EUR 8.4M</div>
-                        <div class="text-[10px] uppercase tracking-widest text-gray2/55 mt-1">Annual</div>
+                        <div class="text-[10px] uppercase tracking-widest text-gray2/70 mt-1">Annual</div>
                     </div>
                 </div>
             </article>
@@ -1153,53 +1170,53 @@
         </div>
 
         <div class="grid lg:grid-cols-12 gap-5">
-            <article id="about" tabindex="-1" class="bento-card reveal-up lg:col-span-7 rounded-2xl border border-white/8 glass p-7 lg:p-10" data-testid="about-card">
+            <article id="about" tabindex="-1" class="bento-card reveal-up lg:col-span-7 rounded-2xl border border-white/[.08] glass p-7 lg:p-10" data-testid="about-card">
                 <span class="svc-num">/ ABOUT</span>
                 <h3 class="mt-2 text-2xl lg:text-3xl font-bold">Engineered for what most teams can't see.</h3>
                 <p class="mt-4 text-gray2/75 leading-relaxed max-w-2xl">Selerite was built by operators who shipped systems at scale across fintech, SaaS, and industrial. We don't sell hours. We sell an operating system: intelligence, talent, and automation, fused into one layer that makes ambitious companies move faster than their competition can react.</p>
                 <div class="mt-7 grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    <div class="rounded-xl border border-white/8 bg-white/[.02] p-4"><div class="text-2xl font-display font-bold text-ink">2022</div><div class="text-[11px] uppercase tracking-widest text-gray2/55 mt-1">Founded</div></div>
-                    <div class="rounded-xl border border-white/8 bg-white/[.02] p-4"><div class="text-2xl font-display font-bold text-ink">80+</div><div class="text-[11px] uppercase tracking-widest text-gray2/55 mt-1">Operators</div></div>
-                    <div class="rounded-xl border border-white/8 bg-white/[.02] p-4"><div class="text-2xl font-display font-bold text-ink">12+</div><div class="text-[11px] uppercase tracking-widest text-gray2/55 mt-1">Countries</div></div>
-                    <div class="rounded-xl border border-white/8 bg-white/[.02] p-4"><div class="text-2xl font-display font-bold text-ink">SP</div><div class="text-[11px] uppercase tracking-widest text-gray2/55 mt-1">HQ Sao Paulo</div></div>
+                    <div class="rounded-xl border border-white/[.08] bg-white/[.02] p-4"><div class="text-2xl font-display font-bold text-ink">2022</div><div class="text-[11px] uppercase tracking-widest text-gray2/70 mt-1">Founded</div></div>
+                    <div class="rounded-xl border border-white/[.08] bg-white/[.02] p-4"><div class="text-2xl font-display font-bold text-ink">80+</div><div class="text-[11px] uppercase tracking-widest text-gray2/70 mt-1">Operators</div></div>
+                    <div class="rounded-xl border border-white/[.08] bg-white/[.02] p-4"><div class="text-2xl font-display font-bold text-ink">12+</div><div class="text-[11px] uppercase tracking-widest text-gray2/70 mt-1">Countries</div></div>
+                    <div class="rounded-xl border border-white/[.08] bg-white/[.02] p-4"><div class="text-2xl font-display font-bold text-ink">SP</div><div class="text-[11px] uppercase tracking-widest text-gray2/70 mt-1">HQ Sao Paulo</div></div>
                 </div>
             </article>
 
-            <article id="careers" tabindex="-1" class="bento-card reveal-up lg:col-span-5 rounded-2xl border border-white/8 glass p-7 lg:p-9" style="--d:120ms" data-testid="careers-card">
+            <article id="careers" tabindex="-1" class="bento-card reveal-up lg:col-span-5 rounded-2xl border border-white/[.08] glass p-7 lg:p-9" style="--d:120ms" data-testid="careers-card">
                 <span class="svc-num">/ CAREERS</span>
                 <h3 class="mt-2 text-2xl lg:text-3xl font-bold">Build the operating system with us.</h3>
                 <p class="mt-3 text-gray2/75 leading-relaxed">Senior operators only. Fully remote, fully accountable. We hire people who ship and pay accordingly.</p>
                 <ul class="mt-5 space-y-2 text-sm" data-testid="open-roles">
-                    <li class="flex items-center justify-between rounded-lg border border-white/8 bg-white/[.02] px-4 py-3"><span>Staff AI Engineer</span><span class="font-mono text-[11px] text-cyan2/80">Remote LATAM</span></li>
-                    <li class="flex items-center justify-between rounded-lg border border-white/8 bg-white/[.02] px-4 py-3"><span>Solutions Architect</span><span class="font-mono text-[11px] text-cyan2/80">Remote EU</span></li>
-                    <li class="flex items-center justify-between rounded-lg border border-white/8 bg-white/[.02] px-4 py-3"><span>Embedded Engineering Lead</span><span class="font-mono text-[11px] text-cyan2/80">Remote US</span></li>
+                    <li class="flex items-center justify-between rounded-lg border border-white/[.08] bg-white/[.02] px-4 py-3"><span>Staff AI Engineer</span><span class="font-mono text-[11px] text-cyan2/80">Remote LATAM</span></li>
+                    <li class="flex items-center justify-between rounded-lg border border-white/[.08] bg-white/[.02] px-4 py-3"><span>Solutions Architect</span><span class="font-mono text-[11px] text-cyan2/80">Remote EU</span></li>
+                    <li class="flex items-center justify-between rounded-lg border border-white/[.08] bg-white/[.02] px-4 py-3"><span>Embedded Engineering Lead</span><span class="font-mono text-[11px] text-cyan2/80">Remote US</span></li>
                 </ul>
                 <a href="#contact" data-testid="careers-cta" class="cta-ghost mt-5 inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-ink">Apply <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
             </article>
 
-            <article id="press" tabindex="-1" class="bento-card reveal-up lg:col-span-4 rounded-2xl border border-white/8 glass p-7 lg:p-8" style="--d:200ms" data-testid="press-card">
+            <article id="press" tabindex="-1" class="bento-card reveal-up lg:col-span-4 rounded-2xl border border-white/[.08] glass p-7 lg:p-8" style="--d:200ms" data-testid="press-card">
                 <span class="svc-num">/ PRESS</span>
                 <h3 class="mt-2 text-xl font-bold">In the conversation.</h3>
                 <ul class="mt-5 space-y-3 text-sm" data-testid="press-list">
-                    <li class="flex items-start gap-3 rounded-lg border border-white/8 bg-white/[.02] p-3"><span class="font-mono text-[10px] tracking-[.2em] text-cyan2/80 mt-1">FORBES</span><span class="text-gray2/80">"The operating-system play that's quietly winning LATAM."</span></li>
-                    <li class="flex items-start gap-3 rounded-lg border border-white/8 bg-white/[.02] p-3"><span class="font-mono text-[10px] tracking-[.2em] text-cyan2/80 mt-1">TC</span><span class="text-gray2/80">"Selerite raises the bar on embedded AI ops."</span></li>
+                    <li class="flex items-start gap-3 rounded-lg border border-white/[.08] bg-white/[.02] p-3"><span class="font-mono text-[10px] tracking-[.2em] text-cyan2/80 mt-1">FORBES</span><span class="text-gray2/80">"The operating-system play that's quietly winning LATAM."</span></li>
+                    <li class="flex items-start gap-3 rounded-lg border border-white/[.08] bg-white/[.02] p-3"><span class="font-mono text-[10px] tracking-[.2em] text-cyan2/80 mt-1">TC</span><span class="text-gray2/80">"Selerite raises the bar on embedded AI ops."</span></li>
                 </ul>
             </article>
 
-            <article id="partners" tabindex="-1" class="bento-card reveal-up lg:col-span-4 rounded-2xl border border-white/8 glass p-7 lg:p-8" style="--d:280ms" data-testid="partners-card">
+            <article id="partners" tabindex="-1" class="bento-card reveal-up lg:col-span-4 rounded-2xl border border-white/[.08] glass p-7 lg:p-8" style="--d:280ms" data-testid="partners-card">
                 <span class="svc-num">/ PARTNERS</span>
                 <h3 class="mt-2 text-xl font-bold">Engineered alongside the best.</h3>
                 <div class="mt-5 grid grid-cols-3 gap-2 text-[11px] font-mono uppercase tracking-[.2em] text-gray2/60">
-                    <div class="aspect-[3/1] rounded-lg border border-white/8 bg-white/[.02] grid place-items-center">AWS</div>
-                    <div class="aspect-[3/1] rounded-lg border border-white/8 bg-white/[.02] grid place-items-center">GCP</div>
-                    <div class="aspect-[3/1] rounded-lg border border-white/8 bg-white/[.02] grid place-items-center">Azure</div>
-                    <div class="aspect-[3/1] rounded-lg border border-white/8 bg-white/[.02] grid place-items-center">Snowflake</div>
-                    <div class="aspect-[3/1] rounded-lg border border-white/8 bg-white/[.02] grid place-items-center">Databricks</div>
-                    <div class="aspect-[3/1] rounded-lg border border-white/8 bg-white/[.02] grid place-items-center">OpenAI</div>
+                    <div class="aspect-[3/1] rounded-lg border border-white/[.08] bg-white/[.02] grid place-items-center">AWS</div>
+                    <div class="aspect-[3/1] rounded-lg border border-white/[.08] bg-white/[.02] grid place-items-center">GCP</div>
+                    <div class="aspect-[3/1] rounded-lg border border-white/[.08] bg-white/[.02] grid place-items-center">Azure</div>
+                    <div class="aspect-[3/1] rounded-lg border border-white/[.08] bg-white/[.02] grid place-items-center">Snowflake</div>
+                    <div class="aspect-[3/1] rounded-lg border border-white/[.08] bg-white/[.02] grid place-items-center">Databricks</div>
+                    <div class="aspect-[3/1] rounded-lg border border-white/[.08] bg-white/[.02] grid place-items-center">OpenAI</div>
                 </div>
             </article>
 
-            <article tabindex="0" class="bento-card reveal-up lg:col-span-4 rounded-2xl border border-white/8 glass p-7 lg:p-8" style="--d:360ms" data-testid="values-card">
+            <article tabindex="0" class="bento-card reveal-up lg:col-span-4 rounded-2xl border border-white/[.08] glass p-7 lg:p-8" style="--d:360ms" data-testid="values-card">
                 <span class="svc-num">/ VALUES</span>
                 <h3 class="mt-2 text-xl font-bold">How we operate.</h3>
                 <ul class="mt-5 space-y-2 text-sm text-gray2/80">
@@ -1230,21 +1247,21 @@
         </div>
 
         <div class="grid lg:grid-cols-3 gap-5" data-testid="resources-grid">
-            <article id="insights" tabindex="-1" class="bento-card reveal-up rounded-2xl border border-white/8 glass p-7 lg:p-8" data-testid="insights-card">
+            <article id="insights" tabindex="-1" class="bento-card reveal-up rounded-2xl border border-white/[.08] glass p-7 lg:p-8" data-testid="insights-card">
                 <div class="flex items-center gap-2 mb-4"><span class="case-pill">Essay</span></div>
                 <h3 class="text-xl lg:text-2xl font-bold">The operating-system thesis.</h3>
                 <p class="mt-3 text-gray2/70">Why winning companies in the next decade will be those that compound across intelligence, talent, and automation as one layer.</p>
                 <a href="#contact" data-testid="insights-cta" class="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-cyan2 hover:text-ink transition">Read the brief <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
             </article>
 
-            <article id="docs" tabindex="-1" class="bento-card reveal-up rounded-2xl border border-white/8 glass p-7 lg:p-8" style="--d:140ms" data-testid="docs-card">
+            <article id="docs" tabindex="-1" class="bento-card reveal-up rounded-2xl border border-white/[.08] glass p-7 lg:p-8" style="--d:140ms" data-testid="docs-card">
                 <div class="flex items-center gap-2 mb-4"><span class="case-pill">Reference</span></div>
                 <h3 class="text-xl lg:text-2xl font-bold">Reference architectures.</h3>
                 <p class="mt-3 text-gray2/70">How to wire an AI-native data layer, embed automation in a product, and structure an operator squad that actually ships.</p>
                 <a href="#contact" data-testid="docs-cta" class="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-cyan2 hover:text-ink transition">Request access <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
             </article>
 
-            <article tabindex="-1" class="bento-card reveal-up rounded-2xl border border-white/8 glass p-7 lg:p-8" style="--d:280ms" data-testid="newsletter-card">
+            <article tabindex="-1" class="bento-card reveal-up rounded-2xl border border-white/[.08] glass p-7 lg:p-8" style="--d:280ms" data-testid="newsletter-card">
                 <div class="flex items-center gap-2 mb-4"><span class="case-pill">Newsletter</span></div>
                 <h3 class="text-xl lg:text-2xl font-bold">Signal, not noise.</h3>
                 <p class="mt-3 text-gray2/70">One short brief a month. What's changing in operating systems, talent, and the AI stack and what to do about it.</p>
@@ -1284,25 +1301,25 @@
         </div>
 
         <div class="grid lg:grid-cols-4 gap-5" data-testid="trust-grid">
-            <article id="privacy" tabindex="-1" class="bento-card reveal-up rounded-2xl border border-white/8 glass p-7" data-testid="privacy-card">
+            <article id="privacy" tabindex="-1" class="bento-card reveal-up rounded-2xl border border-white/[.08] glass p-7" data-testid="privacy-card">
                 <div class="h-11 w-11 rounded-xl bg-gradient-to-br from-cyan2 to-electric grid place-items-center mb-5" aria-hidden="true"><svg class="h-5 w-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div>
                 <h3 class="text-lg font-bold">Privacy policy</h3>
                 <p class="mt-2 text-sm text-gray2/70">Your data stays yours. We process the minimum required, store with strict tenancy controls, and never train on customer data.</p>
             </article>
 
-            <article id="terms" tabindex="-1" class="bento-card reveal-up rounded-2xl border border-white/8 glass p-7" style="--d:120ms" data-testid="terms-card">
+            <article id="terms" tabindex="-1" class="bento-card reveal-up rounded-2xl border border-white/[.08] glass p-7" style="--d:120ms" data-testid="terms-card">
                 <div class="h-11 w-11 rounded-xl bg-gradient-to-br from-violet2 to-electric grid place-items-center mb-5" aria-hidden="true"><svg class="h-5 w-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg></div>
                 <h3 class="text-lg font-bold">Terms of service</h3>
                 <p class="mt-2 text-sm text-gray2/70">Plain-English contracts. Mutual SLAs. No auto-renewals you didn't see coming, no usage-cap traps.</p>
             </article>
 
-            <article id="cookies" tabindex="-1" class="bento-card reveal-up rounded-2xl border border-white/8 glass p-7" style="--d:240ms" data-testid="cookies-card">
+            <article id="cookies" tabindex="-1" class="bento-card reveal-up rounded-2xl border border-white/[.08] glass p-7" style="--d:240ms" data-testid="cookies-card">
                 <div class="h-11 w-11 rounded-xl bg-gradient-to-br from-amber2 to-violet2 grid place-items-center mb-5" aria-hidden="true"><svg class="h-5 w-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5z"/><path d="M8.5 8.5v.01M16 15.5v.01M12 12v.01M11 17v.01M7 14v.01"/></svg></div>
                 <h3 class="text-lg font-bold">Cookies</h3>
                 <p class="mt-2 text-sm text-gray2/70">Strictly functional by default. Analytics and marketing trackers require explicit opt-in, region by region.</p>
             </article>
 
-            <article id="compliance" tabindex="-1" class="bento-card reveal-up rounded-2xl border border-white/8 glass p-7" style="--d:360ms" data-testid="compliance-card">
+            <article id="compliance" tabindex="-1" class="bento-card reveal-up rounded-2xl border border-white/[.08] glass p-7" style="--d:360ms" data-testid="compliance-card">
                 <div class="h-11 w-11 rounded-xl bg-gradient-to-br from-green2 to-cyan2 grid place-items-center mb-5" aria-hidden="true"><svg class="h-5 w-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg></div>
                 <h3 class="text-lg font-bold">Compliance</h3>
                 <p class="mt-2 text-sm text-gray2/70">Audit-ready evidence. Continuous control monitoring. Customer-specific data-residency commitments where required.</p>
@@ -1337,7 +1354,7 @@
 
 
 <!-- =================== FOOTER =================== -->
-<footer class="relative border-t border-white/8 bg-navy" aria-label="Site footer" role="contentinfo" data-testid="footer">
+<footer class="relative border-t border-white/[.08] bg-navy" aria-label="Site footer" role="contentinfo" data-testid="footer">
     <div class="mx-auto max-w-7xl px-5 lg:px-8 py-16">
         <div class="grid lg:grid-cols-12 gap-10">
             <div class="lg:col-span-5">
@@ -1398,7 +1415,7 @@
             </nav>
         </div>
 
-        <div class="mt-14 pt-6 border-t border-white/8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="mt-14 pt-6 border-t border-white/[.08] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <p class="text-xs text-gray2/55">(c) <time datetime="2026">2026</time> Selerite LLC. All rights reserved.</p>
             <p class="text-xs text-gray2/40 font-mono">v2.0 . Built with intent.</p>
         </div>
@@ -1451,8 +1468,13 @@
         if (!nav) return;
         var ticking = false;
         function update() {
-            if (window.scrollY > 24) nav.classList.add('is-scrolled');
-            else nav.classList.remove('is-scrolled');
+            if (window.scrollY > 24) {
+                nav.classList.add('is-scrolled');
+                nav.setAttribute('data-scrolled', 'true');
+            } else {
+                nav.classList.remove('is-scrolled');
+                nav.removeAttribute('data-scrolled');
+            }
             ticking = false;
         }
         window.addEventListener('scroll', function () {
@@ -1764,6 +1786,7 @@
             var w = rect.width, h = rect.height;
             if (w === 0 || h === 0) return;
             renderer.setSize(w, h, false);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
             camera.aspect = w / h;
             camera.updateProjectionMatrix();
         }
@@ -1921,6 +1944,34 @@
             requestAnimationFrame(frame);
         }
         requestAnimationFrame(frame);
+    })();
+
+    /* ---------- Ribbon marquee: play only when visible ---------- */
+    (function () {
+        var ribbons = document.querySelectorAll('.ribbon-track');
+        if (!ribbons.length || !('IntersectionObserver' in window)) {
+            ribbons.forEach(function (r) { r.classList.add('is-playing'); });
+            return;
+        }
+        var ribbonObserver = new IntersectionObserver(function (entries) {
+            entries.forEach(function (e) {
+                if (e.isIntersecting) e.target.classList.add('is-playing');
+                else e.target.classList.remove('is-playing');
+            });
+        }, { threshold: 0.01 });
+        ribbons.forEach(function (r) { ribbonObserver.observe(r); });
+    })();
+
+    /* ---------- Lux-border animation: pause when off-screen ---------- */
+    (function () {
+        var luxBorders = document.querySelectorAll('[class*="lux-border"]');
+        if (!luxBorders.length || !('IntersectionObserver' in window)) return;
+        var luxObserver = new IntersectionObserver(function (entries) {
+            entries.forEach(function (e) {
+                e.target.style.animationPlayState = e.isIntersecting ? 'running' : 'paused';
+            });
+        }, { threshold: 0.01 });
+        luxBorders.forEach(function (el) { luxObserver.observe(el); });
     })();
 
     /* ---------- Lucide icons init ---------- */
